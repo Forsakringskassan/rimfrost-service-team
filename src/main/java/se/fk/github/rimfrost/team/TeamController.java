@@ -1,6 +1,7 @@
 package se.fk.github.rimfrost.team;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.Path;
 import java.util.List;
@@ -8,9 +9,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import se.fk.rimfrost.team.jaxrsspec.controllers.generatedsource.TeamControllerApi;
-import se.fk.rimfrost.team.jaxrsspec.controllers.generatedsource.model.GetIndividTeamResponse;
 import se.fk.rimfrost.team.jaxrsspec.controllers.generatedsource.model.GetTeamMembersResponse;
 import se.fk.rimfrost.team.jaxrsspec.controllers.generatedsource.model.Idtyp;
+import se.fk.rimfrost.team.jaxrsspec.controllers.generatedsource.model.PostIndividTeamRequest;
+import se.fk.rimfrost.team.jaxrsspec.controllers.generatedsource.model.PostIndividTeamResponse;
 import se.fk.rimfrost.team.jaxrsspec.controllers.generatedsource.model.Team;
 
 /**
@@ -70,25 +72,35 @@ public class TeamController implements TeamControllerApi
    }
 
    /**
-    * Returns all teams the individ belongs to (TEAM-FR-02).
+    * Returns all teams the individ in the request body belongs to (TEAM-FR-02).
     *
-    * @param idTyp the type of identifier; must match the stub's {@code TYP_ID}
-    * @param idVarde the identifier value
+    * <p>The identity is sent as {@code individ: {typId, varde}} in the body so that it never
+    * appears in URLs or access logs. A missing or malformed {@code individ} is rejected with
+    * 400 by bean validation before this method is called. An empty body reaches this method
+    * as {@code null} and is rejected with 400 here.
+    *
+    * @param request the request; {@code individ.typId} must match the stub's {@code TYP_ID}
     * @return response containing the individ's teams
-    * @throws NotFoundException if idTyp or idVarde is not recognised
+    * @throws BadRequestException if the body is missing
+    * @throws NotFoundException if typId or varde is not recognised
     */
    @Override
-   public GetIndividTeamResponse getIndividTeam(String idTyp, String idVarde)
+   public PostIndividTeamResponse postIndividTeam(PostIndividTeamRequest request)
    {
-      if (!HandlaggareIdentitet.isKnownTyp(idTyp))
+      if (request == null)
       {
-         throw new NotFoundException("Unknown idTyp: " + idTyp);
+         throw new BadRequestException("Request body with individ (typId, varde) is required");
       }
-      List<Team> teams = INDIVID_TEAMS.get(idVarde);
+      Idtyp individ = request.getIndivid();
+      if (!HandlaggareIdentitet.isKnownTyp(individ.getTypId()))
+      {
+         throw new NotFoundException("Unknown typId: " + individ.getTypId());
+      }
+      List<Team> teams = INDIVID_TEAMS.get(individ.getVarde());
       if (teams == null)
       {
-         throw new NotFoundException("Individ not found: " + idVarde);
+         throw new NotFoundException("Individ not found for typId=" + individ.getTypId());
       }
-      return new GetIndividTeamResponse(teams);
+      return new PostIndividTeamResponse(teams);
    }
 }

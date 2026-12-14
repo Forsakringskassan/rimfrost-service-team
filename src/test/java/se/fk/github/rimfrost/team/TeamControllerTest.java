@@ -7,6 +7,8 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 
 import io.quarkus.test.junit.QuarkusTest;
+import io.restassured.http.ContentType;
+import io.restassured.response.ValidatableResponse;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -80,15 +82,28 @@ class TeamControllerTest
             .statusCode(404);
    }
 
-   // TEAM-FR-02 — GET /individ/{idTyp}/{idVarde}/team
+   // TEAM-FR-02 — POST /individ/team
+
+   private static ValidatableResponse postIndividTeam(String body)
+   {
+      return given()
+            .contentType(ContentType.JSON)
+            .body(body)
+            .when().post("/individ/team")
+            .then();
+   }
+
+   private static String individBody(String typId, String varde)
+   {
+      return """
+            {"individ":{"typId":"%s","varde":"%s"}}""".formatted(typId, varde);
+   }
 
    /** TEAM-FR-02.1 */
    @Test
-   void getIndividTeam_individA_returnsGoteborgAndUppsala()
+   void postIndividTeam_individA_returnsGoteborgAndUppsala()
    {
-      given()
-            .when().get("/individ/" + TYP_ID + "/111111111/team")
-            .then()
+      postIndividTeam(individBody(TYP_ID, "111111111"))
             .statusCode(200)
             .body("team", hasSize(2))
             .body("team.id", containsInAnyOrder(2, 4))
@@ -97,11 +112,9 @@ class TeamControllerTest
 
    /** TEAM-FR-02.2 */
    @Test
-   void getIndividTeam_individB_returnsMalmoAndUppsala()
+   void postIndividTeam_individB_returnsMalmoAndUppsala()
    {
-      given()
-            .when().get("/individ/" + TYP_ID + "/222222222/team")
-            .then()
+      postIndividTeam(individBody(TYP_ID, "222222222"))
             .statusCode(200)
             .body("team", hasSize(2))
             .body("team.id", containsInAnyOrder(3, 4))
@@ -110,11 +123,9 @@ class TeamControllerTest
 
    /** TEAM-FR-02.3 */
    @Test
-   void getIndividTeam_individC_returnsGoteborg()
+   void postIndividTeam_individC_returnsGoteborg()
    {
-      given()
-            .when().get("/individ/" + TYP_ID + "/333333333/team")
-            .then()
+      postIndividTeam(individBody(TYP_ID, "333333333"))
             .statusCode(200)
             .body("team", hasSize(1))
             .body("team[0].id", is(2))
@@ -123,20 +134,62 @@ class TeamControllerTest
 
    /** TEAM-FR-02.4 */
    @Test
-   void getIndividTeam_unknownVarde_returns404()
+   void postIndividTeam_unknownVarde_returns404()
    {
-      given()
-            .when().get("/individ/" + TYP_ID + "/999999999/team")
-            .then()
+      postIndividTeam(individBody(TYP_ID, "999999999"))
             .statusCode(404);
    }
 
    /** TEAM-FR-02.5 */
    @Test
-   void getIndividTeam_wrongTypId_returns404()
+   void postIndividTeam_wrongTypId_returns404()
+   {
+      postIndividTeam(individBody("00000000-0000-0000-0000-000000000000", "111111111"))
+            .statusCode(404);
+   }
+
+   /** TEAM-FR-02.6 */
+   @Test
+   void postIndividTeam_missingBody_returns400()
    {
       given()
-            .when().get("/individ/wrong-typ-id/111111111/team")
+            .contentType(ContentType.JSON)
+            .when().post("/individ/team")
+            .then()
+            .statusCode(400);
+   }
+
+   /** TEAM-FR-02.6 */
+   @Test
+   void postIndividTeam_missingIndivid_returns400()
+   {
+      postIndividTeam("{}")
+            .statusCode(400);
+   }
+
+   /** TEAM-FR-02.6 */
+   @Test
+   void postIndividTeam_missingVarde_returns400()
+   {
+      postIndividTeam("""
+            {"individ":{"typId":"%s"}}""".formatted(TYP_ID))
+            .statusCode(400);
+   }
+
+   /** TEAM-FR-02.6 */
+   @Test
+   void postIndividTeam_malformedTypId_returns400()
+   {
+      postIndividTeam(individBody("wrong-typ-id", "111111111"))
+            .statusCode(400);
+   }
+
+   /** TEAM-FR-02.7 */
+   @Test
+   void getIndividTeam_oldPathIsGone()
+   {
+      given()
+            .when().get("/individ/" + TYP_ID + "/111111111/team")
             .then()
             .statusCode(404);
    }
