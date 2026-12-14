@@ -75,26 +75,26 @@ public class TeamController implements TeamControllerApi
     * Returns all teams the individ in the request body belongs to (TEAM-FR-02).
     *
     * <p>The identity is sent as {@code individ: {typId, varde}} in the body so that it never
-    * appears in URLs or access logs. A missing or malformed {@code individ} is rejected with
-    * 400 by bean validation before this method is called. An empty body reaches this method
-    * as {@code null} and is rejected with 400 here.
+    * appears in URLs or access logs. Missing fields and a non-UUID {@code typId} are rejected
+    * with 400 by Jackson during deserialization. An empty body or explicit {@code null} values
+    * reach this method and are rejected with 400 here (TEAM-FR-02.6).
     *
     * @param request the request; {@code individ.typId} must match the stub's {@code TYP_ID}
     * @return response containing the individ's teams
-    * @throws BadRequestException if the body is missing
+    * @throws BadRequestException if the body, {@code individ}, {@code typId} or {@code varde} is missing
     * @throws NotFoundException if typId or varde is not recognised
     */
    @Override
    public PostIndividTeamResponse postIndividTeam(PostIndividTeamRequest request)
    {
-      if (request == null)
+      Idtyp individ = request == null ? null : request.getIndivid();
+      if (individ == null || individ.getTypId() == null || individ.getVarde() == null)
       {
          throw new BadRequestException("Request body with individ (typId, varde) is required");
       }
-      Idtyp individ = request.getIndivid();
       if (!HandlaggareIdentitet.isKnownTyp(individ.getTypId()))
       {
-         throw new NotFoundException("Unknown typId: " + individ.getTypId());
+         throw new NotFoundException("Unknown typId");
       }
       List<Team> teams = INDIVID_TEAMS.get(individ.getVarde());
       if (teams == null)

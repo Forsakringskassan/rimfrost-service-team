@@ -178,6 +178,42 @@ class TeamControllerTest
 
    /** TEAM-FR-02.6 */
    @Test
+   void postIndividTeam_missingTypId_returns400()
+   {
+      postIndividTeam("""
+            {"individ":{"varde":"111111111"}}""")
+            .statusCode(400);
+   }
+
+   /** TEAM-FR-02.6 */
+   @Test
+   void postIndividTeam_nullIndivid_returns400()
+   {
+      postIndividTeam("""
+            {"individ":null}""")
+            .statusCode(400);
+   }
+
+   /** TEAM-FR-02.6 */
+   @Test
+   void postIndividTeam_nullTypId_returns400()
+   {
+      postIndividTeam("""
+            {"individ":{"typId":null,"varde":"111111111"}}""")
+            .statusCode(400);
+   }
+
+   /** TEAM-FR-02.6 */
+   @Test
+   void postIndividTeam_nullVarde_returns400()
+   {
+      postIndividTeam("""
+            {"individ":{"typId":"%s","varde":null}}""".formatted(TYP_ID))
+            .statusCode(400);
+   }
+
+   /** TEAM-FR-02.6 */
+   @Test
    void postIndividTeam_malformedTypId_returns400()
    {
       postIndividTeam(individBody("wrong-typ-id", "111111111"))

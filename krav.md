@@ -46,7 +46,7 @@ Individen skickas som `{"individ": {"typId": "…", "varde": "…"}}` i request-
 - **TEAM-FR-02.3** Individ C (`varde=333333333`) ska returnera Team Göteborg (2).
 - **TEAM-FR-02.4** Okänt `individ.varde` ska returnera HTTP 404.
 - **TEAM-FR-02.5** Om `individ.typId` inte matchar stub-datans `typId` ska HTTP 404 returneras.
-- **TEAM-FR-02.6** Saknad body, saknad `individ`, saknat `typId`/`varde` eller ett `typId` som inte är ett UUID ska returnera HTTP 400.
+- **TEAM-FR-02.6** Saknad body, saknad eller `null` `individ`, saknat eller `null` `typId`/`varde` eller ett `typId` som inte är ett UUID ska returnera HTTP 400.
 - **TEAM-FR-02.7** Den tidigare endpointen `GET /individ/{idTyp}/{idVarde}/team` finns inte längre.
 
 ---
