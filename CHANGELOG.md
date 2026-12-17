@@ -2,6 +2,50 @@
 
 Changelog of rimfrost-service-team.
 
+## 1.0.0 (2026-12-17)
+
+### Breaking changes
+
+-  bump team-openapi to 0.3.0 and replace GET /individ/{idTyp}/{idVarde}/team with POST /individ/team reading individ Idtyp from the body (FKPOC-1611) ([78e51](https://github.com/Forsakringskassan/rimfrost-service-team/commit/78e51e7a89e8ae6) LisaWedin_Ductus)  
+
+### Features
+
+-  bump team-openapi to 0.3.0 and replace GET /individ/{idTyp}/{idVarde}/team with POST /individ/team reading individ Idtyp from the body (FKPOC-1611) ([78e51](https://github.com/Forsakringskassan/rimfrost-service-team/commit/78e51e7a89e8ae6) LisaWedin_Ductus)  
+
+### Bug Fixes
+
+-  åtgärda review-kommentarer (FKPOC-1611) ([6be11](https://github.com/Forsakringskassan/rimfrost-service-team/commit/6be11394472dd72) LisaWedin_Ductus)  
+
+### Dependency updates
+
+- update forsakringskassan/.github digest to 1c8b290 ([17145](https://github.com/Forsakringskassan/rimfrost-service-team/commit/17145beedba489b) renovate[bot])  
+### Other changes
+
+**FKPOC-1611: Validera request via genererade annoteringar istället för manuell null-kontroll**
+
+* Indexera team-openapi-jaxrs-spec (quarkus.index-dependency) så att @Valid/@NotNull 
+* i de genererade klasserna tillämpas, och ta bort den manuella null-kontrollen. 
+
+[402d7](https://github.com/Forsakringskassan/rimfrost-service-team/commit/402d7741778581a) LisaWedin_Ductus *2026-12-17 13:48:35*
+
+**Update src/main/java/se/fk/github/rimfrost/team/TeamController.java**
+
+* Co-authored-by: larpersso &lt;254442132+larpersso@users.noreply.github.com&gt; 
+
+[37798](https://github.com/Forsakringskassan/rimfrost-service-team/commit/377981ad64ace9b) LisaWedin-Ductus *2026-12-17 13:45:59*
+
+**Update src/main/java/se/fk/github/rimfrost/team/TeamController.java**
+
+* Co-authored-by: larpersso &lt;254442132+larpersso@users.noreply.github.com&gt; 
+
+[cf217](https://github.com/Forsakringskassan/rimfrost-service-team/commit/cf2171c01ce7494) LisaWedin-Ductus *2026-12-17 13:45:52*
+
+
+## rimfrost-1_3 (2026-11-07)
+
+### Dependency updates
+
+- update forsakringskassan/.github digest to cbc0db8 ([390cf](https://github.com/Forsakringskassan/rimfrost-service-team/commit/390cff1880c5acc) renovate[bot])  
 ## 0.1.3 (2026-11-03)
 
 ### Bug Fixes
