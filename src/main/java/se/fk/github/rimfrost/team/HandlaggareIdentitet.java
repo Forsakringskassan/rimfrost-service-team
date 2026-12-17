@@ -17,26 +17,14 @@ final class HandlaggareIdentitet
    }
 
    /**
-    * Returns whether the given idTyp matches the known handläggare-typId. Kastar aldrig —
-    * ett {@code null}-värde eller en sträng som inte går att tolka som ett UUID ger helt
-    * enkelt {@code false}.
+    * Returnerar om angiven typId är den kända handläggare-typId:n. Kastar aldrig —
+    * ett {@code null}-värde ger {@code false}.
     *
-    * @param idTyp typen av identifierare att validera
-    * @return true om idTyp matchar den kända handläggare-typId:n
+    * @param typId identitetens typ, från {@code individ.typId} i request-bodyn
+    * @return true om typId matchar den kända handläggare-typId:n
     */
-   static boolean isKnownTyp(String idTyp)
+   static boolean isKnownTyp(UUID typId)
    {
-      if (idTyp == null)
-      {
-         return false;
-      }
-      try
-      {
-         return TYP_ID.equals(UUID.fromString(idTyp));
-      }
-      catch (IllegalArgumentException e)
-      {
-         return false;
-      }
+      return TYP_ID.equals(typId);
    }
 }

@@ -37,13 +37,17 @@ finns på plats.
 - **TEAM-FR-01.4** `teamId=4` ska returnera Individ A och Individ B.
 - **TEAM-FR-01.5** Okänt `teamId` ska returnera HTTP 404.
 
-### TEAM-FR-02 — Hämta individens team
+### TEAM-FR-02 — Hämta individens team (`POST /individ/team`)
+
+Individen skickas som `{"individ": {"typId": "…", "varde": "…"}}` i request-bodyn, inte i path, så att identiteten (t.ex. ett personnummer) inte syns i URL:er och åtkomstloggar (team-openapi 0.3.0, IDN-FR-07).
 
 - **TEAM-FR-02.1** Individ A (`varde=111111111`) ska returnera Team Göteborg (2) och Team Uppsala (4).
 - **TEAM-FR-02.2** Individ B (`varde=222222222`) ska returnera Team Malmö (3) och Team Uppsala (4).
 - **TEAM-FR-02.3** Individ C (`varde=333333333`) ska returnera Team Göteborg (2).
-- **TEAM-FR-02.4** Okänt `idVarde` ska returnera HTTP 404.
-- **TEAM-FR-02.5** Om `idTyp` inte matchar stub-datans `typId` ska HTTP 404 returneras.
+- **TEAM-FR-02.4** Okänt `individ.varde` ska returnera HTTP 404.
+- **TEAM-FR-02.5** Om `individ.typId` inte matchar stub-datans `typId` ska HTTP 404 returneras.
+- **TEAM-FR-02.6** Saknad body, saknad eller `null` `individ`, saknat eller `null` `typId`/`varde` eller ett `typId` som inte är ett UUID ska returnera HTTP 400.
+- **TEAM-FR-02.7** Den tidigare endpointen `GET /individ/{idTyp}/{idVarde}/team` finns inte längre.
 
 ---
 

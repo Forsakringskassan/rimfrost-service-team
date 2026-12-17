@@ -1,6 +1,7 @@
 package se.fk.github.rimfrost.team;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.validation.Valid;
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.Path;
 import java.util.List;
@@ -8,9 +9,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import se.fk.rimfrost.team.jaxrsspec.controllers.generatedsource.TeamControllerApi;
-import se.fk.rimfrost.team.jaxrsspec.controllers.generatedsource.model.GetIndividTeamResponse;
 import se.fk.rimfrost.team.jaxrsspec.controllers.generatedsource.model.GetTeamMembersResponse;
 import se.fk.rimfrost.team.jaxrsspec.controllers.generatedsource.model.Idtyp;
+import se.fk.rimfrost.team.jaxrsspec.controllers.generatedsource.model.PostIndividTeamRequest;
+import se.fk.rimfrost.team.jaxrsspec.controllers.generatedsource.model.PostIndividTeamResponse;
 import se.fk.rimfrost.team.jaxrsspec.controllers.generatedsource.model.Team;
 
 /**
@@ -60,7 +62,7 @@ public class TeamController implements TeamControllerApi
     * @throws NotFoundException if teamId is not recognised
     */
    @Override
-   public GetTeamMembersResponse getTeamIndivider(Integer teamId)
+   public @Valid GetTeamMembersResponse getTeamIndivider(Integer teamId)
    {
       if (!KNOWN_TEAM_IDS.contains(teamId))
       {
@@ -70,25 +72,32 @@ public class TeamController implements TeamControllerApi
    }
 
    /**
-    * Returns all teams the individ belongs to (TEAM-FR-02).
+    * Returns all teams the individ in the request body belongs to (TEAM-FR-02).
     *
-    * @param idTyp the type of identifier; must match the stub's {@code TYP_ID}
-    * @param idVarde the identifier value
+    * <p>The identity is sent as {@code individ: {typId, varde}} in the body so that it never
+    * appears in URLs or access logs. Missing fields and a non-UUID {@code typId} are rejected
+    * with 400 by Jackson during deserialization. An empty body or explicit {@code null} values
+    * are rejected with 400 by bean validation against the generated API's {@code @NotNull}/{@code @Valid}
+    * annotations, which requires the openapi jar to be indexed (see {@code quarkus.index-dependency}
+    * in application.properties) (TEAM-FR-02.6).
+    *
+    * @param request the validated request; {@code individ.typId} must match the stub's {@code TYP_ID}
     * @return response containing the individ's teams
-    * @throws NotFoundException if idTyp or idVarde is not recognised
+    * @throws NotFoundException if typId or varde is not recognised
     */
    @Override
-   public GetIndividTeamResponse getIndividTeam(String idTyp, String idVarde)
+   public @Valid PostIndividTeamResponse postIndividTeam(PostIndividTeamRequest request)
    {
-      if (!HandlaggareIdentitet.isKnownTyp(idTyp))
+      Idtyp individ = request.getIndivid();
+      if (!HandlaggareIdentitet.isKnownTyp(individ.getTypId()))
       {
-         throw new NotFoundException("Unknown idTyp: " + idTyp);
+         throw new NotFoundException("Unknown typId");
       }
-      List<Team> teams = INDIVID_TEAMS.get(idVarde);
+      List<Team> teams = INDIVID_TEAMS.get(individ.getVarde());
       if (teams == null)
       {
-         throw new NotFoundException("Individ not found: " + idVarde);
+         throw new NotFoundException("Individ not found for typId=" + individ.getTypId());
       }
-      return new GetIndividTeamResponse(teams);
+      return new PostIndividTeamResponse(teams);
    }
 }
