@@ -85,7 +85,7 @@ public class TeamController implements TeamControllerApi
     * @throws NotFoundException if typId or varde is not recognised
     */
    @Override
-   public PostIndividTeamResponse postIndividTeam(PostIndividTeamRequest request)
+   public @Valid PostIndividTeamResponse postIndividTeam(PostIndividTeamRequest request)
    {
       Idtyp individ = request == null ? null : request.getIndivid();
       if (individ == null || individ.getTypId() == null || individ.getVarde() == null)
