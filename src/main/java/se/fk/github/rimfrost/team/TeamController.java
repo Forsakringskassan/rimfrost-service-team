@@ -62,7 +62,7 @@ public class TeamController implements TeamControllerApi
     * @throws NotFoundException if teamId is not recognised
     */
    @Override
-   public GetTeamMembersResponse getTeamIndivider(Integer teamId)
+   public @Valid GetTeamMembersResponse getTeamIndivider(Integer teamId)
    {
       if (!KNOWN_TEAM_IDS.contains(teamId))
       {
