@@ -1,7 +1,7 @@
 package se.fk.github.rimfrost.team;
 
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.ws.rs.BadRequestException;
+import jakarta.validation.Valid;
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.Path;
 import java.util.List;
@@ -77,21 +77,18 @@ public class TeamController implements TeamControllerApi
     * <p>The identity is sent as {@code individ: {typId, varde}} in the body so that it never
     * appears in URLs or access logs. Missing fields and a non-UUID {@code typId} are rejected
     * with 400 by Jackson during deserialization. An empty body or explicit {@code null} values
-    * reach this method and are rejected with 400 here (TEAM-FR-02.6).
+    * are rejected with 400 by bean validation against the generated API's {@code @NotNull}/{@code @Valid}
+    * annotations, which requires the openapi jar to be indexed (see {@code quarkus.index-dependency}
+    * in application.properties) (TEAM-FR-02.6).
     *
-    * @param request the request; {@code individ.typId} must match the stub's {@code TYP_ID}
+    * @param request the validated request; {@code individ.typId} must match the stub's {@code TYP_ID}
     * @return response containing the individ's teams
-    * @throws BadRequestException if the body, {@code individ}, {@code typId} or {@code varde} is missing
     * @throws NotFoundException if typId or varde is not recognised
     */
    @Override
    public @Valid PostIndividTeamResponse postIndividTeam(PostIndividTeamRequest request)
    {
-      Idtyp individ = request == null ? null : request.getIndivid();
-      if (individ == null || individ.getTypId() == null || individ.getVarde() == null)
-      {
-         throw new BadRequestException("Request body with individ (typId, varde) is required");
-      }
+      Idtyp individ = request.getIndivid();
       if (!HandlaggareIdentitet.isKnownTyp(individ.getTypId()))
       {
          throw new NotFoundException("Unknown typId");
